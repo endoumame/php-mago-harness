@@ -1,0 +1,72 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/.codex/install_pkgs.sh\"",
+            "statusMessage": "Preparing Codex remote workspace"
+          },
+          {
+            "type": "command",
+            "command": "bun x gh-setup-hooks",
+            "timeout": 120,
+            "statusMessage": "Installing GitHub helper hooks"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.codex/hooks/pre-protected-file-guard.sh\"",
+            "statusMessage": "Checking protected files"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.codex/hooks/post-php-lint.sh\"",
+            "statusMessage": "Formatting and linting PHP changes"
+          }
+        ]
+      },
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.codex/hooks/post-mago-annotation-guard.sh\"",
+            "statusMessage": "Checking mago suppression annotations"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.codex/hooks/user-prompt-secret-guard.sh\"",
+            "statusMessage": "Checking prompt for secrets"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.codex/hooks/user-prompt-web-search-date-guidance.sh\"",
+            "statusMessage": "Adding web-search date guidance"
+          }
+        ]
+      }
+    ]
+  }
+}
